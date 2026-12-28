@@ -457,6 +457,10 @@ if ( ! class_exists( 'Meeting_Post_Type' ) ) :
 			$occurrences = array();
 			do {
 				$next = $this->get_next_occurrence( $meeting, $from->format( 'Y-m-d H:i:s P' ) );
+				// DateTime can't parse the five-digit years after 9999.
+				if ( $next && ! $this->is_valid_date( $next ) ) {
+					break;
+				}
 				if ( $next ) {
 					$from = new DateTime( "{$next} {$meeting->time} GMT" );
 					if ( $from <= $end ) {

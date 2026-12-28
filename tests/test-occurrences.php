@@ -61,6 +61,18 @@ class MeetingOccurrencesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Test that occurrences stop at the last year that DateTime can parse.
+	 */
+	public function test_future_occurrences_after_year_9999(): void {
+		$meeting = $this->create_occurrence_meeting( '2020-01-15', array() );
+		update_post_meta( $meeting->ID, 'recurring', 'weekly' );
+
+		$occurrences = Meeting_Post_Type::getInstance()->get_future_occurrences( $meeting, null, array( 'month' => '9999-12-15' ) );
+
+		$this->assertSame( array( '9999-12-15', '9999-12-22', '9999-12-29' ), $occurrences );
+	}
+
+	/**
 	 * Test that an "occurrence" meeting without any weeks has no next occurrence, rather than one a year out.
 	 */
 	public function test_next_occurrence_without_weeks(): void {
